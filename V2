@@ -1,0 +1,84 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Variable para simulate ng Verify Teleport setting
+local verifyTeleportEnabled = true -- naka-enable by default
+
+-- Function para gumawa ng error popup
+local function showError()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "ErrorGui"
+    screenGui.Parent = playerGui
+
+    local errorFrame = Instance.new("Frame")
+    errorFrame.Size = UDim2.new(0, 400, 0, 100)
+    errorFrame.Position = UDim2.new(0.5, -200, 0.5, -50)
+    errorFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    errorFrame.BorderSizePixel = 0
+    errorFrame.Parent = screenGui
+
+    local errorText = Instance.new("TextLabel")
+    errorText.Size = UDim2.new(1, 0, 1, 0)
+    errorText.Text = "Cannot execute the script because your verify teleport is enabled.\nDisable it pls and try again."
+    errorText.TextColor3 = Color3.fromRGB(255, 70, 70)
+    errorText.Font = Enum.Font.SourceSansBold
+    errorText.TextSize = 20
+    errorText.TextWrapped = true
+    errorText.Parent = errorFrame
+end
+
+-- Function para gumawa ng loading GUI
+local function showLoading()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "LoadingGui"
+    screenGui.Parent = playerGui
+
+    -- Main draggable frame
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 250, 0, 100)
+    frame.Position = UDim2.new(0.5, -125, 0.5, -50)
+    frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = screenGui
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 0.5, 0)
+    label.Text = "Loading 0%"
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.Font = Enum.Font.SourceSansBold
+    label.TextSize = 20
+    label.Parent = frame
+
+    local barBg = Instance.new("Frame")
+    barBg.Size = UDim2.new(1, -20, 0, 20)
+    barBg.Position = UDim2.new(0, 10, 0.7, 0)
+    barBg.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+    barBg.BorderSizePixel = 0
+    barBg.Parent = frame
+
+    local barFill = Instance.new("Frame")
+    barFill.Size = UDim2.new(0, 0, 1, 0)
+    barFill.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+    barFill.BorderSizePixel = 0
+    barFill.Parent = barBg
+
+    -- Loading animation 1% to 100%
+    task.spawn(function()
+        for i = 1, 100 do
+            label.Text = "Loading " .. i .. "%"
+            barFill.Size = UDim2.new(i/100, 0, 1, 0)
+            task.wait(0.05)
+        end
+        label.Text = "Loading Complete!"
+    end)
+end
+
+-- MAIN EXECUTION
+if verifyTeleportEnabled then
+    showError()
+else
+    showLoading()
+end
